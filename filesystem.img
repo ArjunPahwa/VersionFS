@@ -1,7 +1,6 @@
 1000
-0 1 0 0
+0 1 0 1
 1 0 5 1
-2 0 0 0
 0 0 0 0
 0 0 0 0
 0 0 0 0
@@ -999,11 +998,12 @@
 0 0 0 0
 0 0 0 0
 0 0 0 0
-DIR /
+0 0 0 0
+DIR / 0
 1 0 1
-ENTRY a.txt 1
+ENTRY hello.txt 1
 FILE
 1
-a.txt
+hello.txt
 5
 hello

@@ -37,7 +37,6 @@ typedef struct{
 }Inode;
 
 Inode inodeTable[MAX_INODES];
-int nextFreeInode=0;
 
 typedef struct{
 
@@ -84,6 +83,8 @@ int allocateInode(inodeType type){
 void freeInode(int inodeNumber){
     inodeTable[inodeNumber].inUse=0;
     inodeTable[inodeNumber].size=0;
+    inodeTable[inodeNumber].type=0;
+    inodeTable[inodeNumber].inodeNumber=-1;
 
 }
 
@@ -156,7 +157,7 @@ File *findFileByInode(Directory *dir,int inodeNumber){
 
 }
 
-File *newfindFile(Directory *dir, char name[])
+File *findFile(Directory *dir, char name[])
 {
     DirectoryEntry *entry = findEntry(dir, name);
 
@@ -169,7 +170,7 @@ File *newfindFile(Directory *dir, char name[])
 }
 
 
-void newcreatefile(Directory *dir,char name[]){
+void createFile(Directory *dir,char name[]){
 
 
     if(findFile(dir,name)){
@@ -209,9 +210,9 @@ void newcreatefile(Directory *dir,char name[]){
 
 
 
-int newwriteFile(Directory *dir,char name[],char content[]){
+int writeFile(Directory *dir,char name[],char content[]){
 
-    File *fileToWrite=newfindFile(dir,name);
+    File *fileToWrite=findFile(dir,name);
     if(fileToWrite==NULL){
         return -1;
     }
@@ -221,7 +222,6 @@ int newwriteFile(Directory *dir,char name[],char content[]){
     }
     
     strcpy(fileToWrite->content,content);
-    printf("After: '%s'\n", fileToWrite->content);
 
     inodeTable[fileToWrite->inodeNumber].size=contentSize;
 
@@ -230,8 +230,8 @@ int newwriteFile(Directory *dir,char name[],char content[]){
 
 
 
-void newreadFile(Directory *dir,char name[]){
-    File *file=newfindFile(dir,name);
+void readFile(Directory *dir,char name[]){
+    File *file=findFile(dir,name);
     if(file==NULL){
         printf("File not found\n");
         return;
@@ -245,9 +245,9 @@ void newreadFile(Directory *dir,char name[]){
 
 
 
-int newdeleteFile(Directory *dir,char name[]){
+int deleteFile(Directory *dir,char name[]){
 
-    File *file=newfindFile(dir,name);
+    File *file=findFile(dir,name);
     if(file==NULL){
         return -1;
     }
@@ -278,7 +278,7 @@ int newdeleteFile(Directory *dir,char name[]){
 }
 
 
-int newcreateDirectory(Directory *parent,char name[]){
+int createDirectory(Directory *parent,char name[]){
 
     if(parent->directoryCount>=100){
         printf("maximum capacity reached");
@@ -341,7 +341,7 @@ Directory *findDirectoryByInode(Directory *parent, int inode){
     return  NULL;
 }
 
-Directory *newfindDirectory(Directory *parent,char name[]){
+Directory *findDirectory(Directory *parent,char name[]){
 
     DirectoryEntry *entry=findEntry(parent,name);
 
@@ -369,7 +369,7 @@ Directory *changeDirectory(Directory *current,char name[]){
         }
     }
 
-    Directory *dir=newfindDirectory(current,name);
+    Directory *dir=findDirectory(current,name);
 
     if(dir==NULL){
         printf("Directory not found");
@@ -409,9 +409,9 @@ void printTree(Directory *dir,int depth){
 
 
 
-int newdeleteDirectory(Directory *current,char name[]){
+int deleteDirectory(Directory *current,char name[]){
 
-    Directory *dirToDelete=newfindDirectory(current,name);
+    Directory *dirToDelete=findDirectory(current,name);
     if(dirToDelete==NULL){
         return -1;
     }
@@ -442,23 +442,23 @@ int newdeleteDirectory(Directory *current,char name[]){
     return -1;
 
 }
-int newdeleteDirectoryRecursive(Directory *current, char name[])
+int deleteDirectoryRecursive(Directory *current, char name[])
 {
-    Directory *dir = newfindDirectory(current, name);
+    Directory *dir = findDirectory(current, name);
 
     if (dir == NULL){
         return -1;
     }
 
     while (dir->directoryCount > 0){
-        newdeleteDirectoryRecursive(dir,dir->subdirectories[0]->name);
+        deleteDirectoryRecursive(dir,dir->subdirectories[0]->name);
     }
 
     while (dir->fileCount > 0){
-        newdeleteFile(dir,dir->files[0]->meta.name);
+        deleteFile(dir,dir->files[0]->meta.name);
     }
 
-    return newdeleteDirectory(current, name);
+    return deleteDirectory(current, name);
 }
 
 void printWorkingDirectory(Directory *current){
@@ -475,8 +475,8 @@ void printWorkingDirectory(Directory *current){
 
 
 
-void newsaveDirectory(Directory *dir,FILE *file){
-    fprintf(file, "DIR %s\n", dir->name);
+void saveDirectory(Directory *dir,FILE *file){
+    fprintf(file, "DIR %s %d\n", dir->name,dir->inodeNumber);
     fprintf(file, "%d %d %d\n",
             dir->fileCount,
             dir->directoryCount,
@@ -500,10 +500,10 @@ void newsaveDirectory(Directory *dir,FILE *file){
 
     for (int i = 0; i < dir->directoryCount; i++)
     {
-        newsaveDirectory(dir->subdirectories[i], file);
+        saveDirectory(dir->subdirectories[i], file);
     }   
 }
-void newsaveFileSystem(Directory *root){
+void saveFileSystem(Directory *root){
 
     FILE *file=fopen("filesystem.img","w");
     if(file==NULL){
@@ -519,17 +519,17 @@ void newsaveFileSystem(Directory *root){
         inodeTable[i].inUse
         );
     }
-    newsaveDirectory(root,file);
+    saveDirectory(root,file);
     fclose(file);
 
 }
 
 
 
-void newloadDirectory(Directory *dir,FILE *file){
+void loadDirectory(Directory *dir,FILE *file){
     char label[20];
 
-    fscanf(file, "%s %49s", label, dir->name);
+    fscanf(file, "%s %49s %d", label, dir->name,dir->inodeNumber);
 
     fscanf(file, "%d %d %d",
            &dir->fileCount,
@@ -581,10 +581,10 @@ void newloadDirectory(Directory *dir,FILE *file){
 
         dir->subdirectories[i] = newDir;
 
-        newloadDirectory(newDir, file);
+        loadDirectory(newDir, file);
     }
 }
-void newloadFileSystem(Directory *root){
+void loadFileSystem(Directory *root){
      FILE *file = fopen("filesystem.img", "r");
 
     if (file == NULL)
@@ -606,7 +606,7 @@ void newloadFileSystem(Directory *root){
                &inodeTable[i].inUse);
     }
 
-    newloadDirectory(root, file);
+    loadDirectory(root, file);
 
     fclose(file);
 }
@@ -625,7 +625,20 @@ int main(){
 
     Directory *currentDirectory=&root;
     char entry[100];
-    newloadFileSystem(&root);
+    FILE *file = fopen("filesystem.img", "r");
+
+    if (file == NULL) {
+        root.inodeNumber = allocateInode(INODE_DIRECTORY);
+        if(root.inodeNumber==-1){
+            printf("Failed to allocated root inode\n");
+            return 1;
+        }
+    } else {
+        fclose(file);
+        loadFileSystem(&root);
+    }
+    
+    
     while (1)
     {
         if(currentDirectory==&root){
@@ -643,7 +656,7 @@ int main(){
             continue;
         }
         if(strcmp(command,"exit")==0){
-            newsaveFileSystem(&root);
+            saveFileSystem(&root);
             break;
         }
 
@@ -651,7 +664,7 @@ int main(){
             if(argument==NULL){
                 printf("Usage wrong");
             }else{
-                newcreateDirectory(currentDirectory,argument);
+                createDirectory(currentDirectory,argument);
             }
             continue;
         }else if (strcmp(command,"touch")==0)
@@ -659,7 +672,7 @@ int main(){
             if(argument==NULL){
                 printf("Usage wrong");
             }else{
-                newcreatefile(currentDirectory,argument);
+                createFile(currentDirectory,argument);
             }
             continue;
         }else if (strcmp(command,"cd")==0)
@@ -678,7 +691,7 @@ int main(){
             if(argument==NULL||argument2==NULL){
                 printf("Usage wrong");
             }else{
-            newwriteFile(currentDirectory,argument,argument2);
+            writeFile(currentDirectory,argument,argument2);
             }
             continue;
         }else if(strcmp(command,"rm")==0){
@@ -689,11 +702,11 @@ int main(){
                     if(argument2==NULL){
                         printf("Usage wrong");
                     }else{
-                        newdeleteDirectoryRecursive(currentDirectory,argument2);
+                        deleteDirectoryRecursive(currentDirectory,argument2);
                     }
                     continue;
                 }else{
-                    newdeleteFile(currentDirectory,argument);
+                    deleteFile(currentDirectory,argument);
                 }
             }
             continue;
@@ -703,13 +716,13 @@ int main(){
             if(argument==NULL){
                 printf("Wrong usage");
             }else{
-                newdeleteDirectory(currentDirectory,argument);
+                deleteDirectory(currentDirectory,argument);
             }
         }else if(strcmp(command,"cat")==0){
             if(argument==NULL){
                 printf("Invalid usage of cat");
             }else{
-                newreadFile(currentDirectory,argument);
+                readFile(currentDirectory,argument);
             }
             continue;
         }else if(strcmp(command,"help")==0){
