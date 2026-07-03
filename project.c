@@ -188,6 +188,7 @@ void createFile(Directory *dir,char name[]){
     }
 
     newFile->content[0]='\0';
+    newFile->meta.size=0;
     strcpy(newFile->meta.name,name);
 
     int inodeNumber=allocateInode(INODE_FILE);
@@ -222,6 +223,8 @@ int writeFile(Directory *dir,char name[],char content[]){
     }
     
     strcpy(fileToWrite->content,content);
+
+    fileToWrite->meta.size=contentSize;
 
     inodeTable[fileToWrite->inodeNumber].size=contentSize;
 
@@ -291,7 +294,7 @@ int createDirectory(Directory *parent,char name[]){
             return -1;
         }
     }
-    Directory *newDir=malloc(sizeof(Directory));
+    Directory *newDir=calloc(1,sizeof(Directory));
     if(newDir==NULL){
         printf("Failed to allocate memory");
         return -1;
@@ -529,7 +532,7 @@ void saveFileSystem(Directory *root){
 void loadDirectory(Directory *dir,FILE *file){
     char label[20];
 
-    fscanf(file, "%s %49s %d", label, dir->name,dir->inodeNumber);
+    fscanf(file, "%s %49s %d", label, dir->name,&dir->inodeNumber);
 
     fscanf(file, "%d %d %d",
            &dir->fileCount,
@@ -558,6 +561,8 @@ void loadDirectory(Directory *dir,FILE *file){
         fscanf(file, "%49s", newFile->meta.name);
         fscanf(file, "%d", &size);
 
+        newFile->meta.size=size;
+        
         fgetc(file);                              
         fgets(newFile->content,
               sizeof(newFile->content),
