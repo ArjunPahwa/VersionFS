@@ -5,27 +5,7 @@
 int main(){
 
 
-    Directory root={0};
-    strcpy(root.name,"/");
-    root.parent=NULL;
-    root.fileCount=0;
-    root.directoryCount=0;
-    root.entryCount=0;
-
-    Directory *currentDirectory=&root;
-    char entry[100];
-    FILE *file = fopen("filesystem.img", "r");
-
-    if (file == NULL) {
-        root.inodeNumber = allocateInode(INODE_DIRECTORY);
-        if(root.inodeNumber==-1){
-            printf("Failed to allocated root inode\n");
-            return 1;
-        }
-    } else {
-        fclose(file);
-        loadFileSystem(&root);
-    }
+    initializeFileSystem();
     
     
     while (1)
@@ -35,6 +15,8 @@ int main(){
         }else{
             printf("VersionFS>~%s$: ",currentDirectory->name);
         }
+
+        char entry[100];
         
         fgets(entry,sizeof(entry),stdin);
         char *command=strtok(entry," \n");

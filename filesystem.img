@@ -1,8 +1,8 @@
 1000
 0 1 0 1
--1 0 0 0
--1 0 0 0
--1 0 0 0
+1 1 0 1
+2 1 0 1
+3 0 0 1
 0 0 0 0
 0 0 0 0
 0 0 0 0
@@ -1000,4 +1000,16 @@
 0 0 0 0
 0 0 0 0
 DIR / 0
+0 2 2
+ENTRY helloo 1
+ENTRY hello 2
+DIR helloo 1
 0 0 0
+DIR hello 2
+1 0 1
+ENTRY tl.txt 3
+FILE
+3
+tl.txt
+0
+

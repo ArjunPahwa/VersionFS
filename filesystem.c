@@ -2,7 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+
 Inode inodeTable[MAX_INODES];
+
+Directory root = {0};
+Directory *currentDirectory = &root;
+
+
 
 
 int allocateInode(inodeType type){
@@ -49,8 +56,24 @@ int deleteEntry(Directory *dir, char name[]){
 
 }
 
+void initializeFileSystem(void){
+    
+    memset(&root, 0, sizeof(root)); //NOT AN AI COMMENT THIS IS USED TO SET root.fileCount, root.directoryCount, root.entryCount to 0 
 
+    strcpy(root.name, "/");
+    root.parent = NULL;
 
+    FILE *file = fopen("filesystem.img", "r");
+
+    if (file == NULL){
+        root.inodeNumber = allocateInode(INODE_DIRECTORY);
+    }else{
+        fclose(file);
+        loadFileSystem(&root);
+    }
+
+    currentDirectory = &root;
+}
 void printDirectory(Directory *dir){
     
     if(dir->fileCount==0 && dir->directoryCount==0){
@@ -85,18 +108,39 @@ DirectoryEntry *findEntry(Directory *dir,char name[]){
     return NULL;
 }
 
-File *findFileByInode(Directory *dir,int inodeNumber){
+// File *findFileByInode(Directory *dir,int inodeNumber){
 
-    for(int i=0;i<dir->fileCount;i++){
-        if(dir->files[i]->inodeNumber==inodeNumber){
+//     for(int i=0;i<dir->fileCount;i++){
+//         if(dir->files[i]->inodeNumber==inodeNumber){
+//             return dir->files[i];
+//         }
+//     }
+
+//     return NULL;
+
+// }
+File *findFileByInode(Directory *dir, int inodeNumber)
+{
+    printf("\nSearching for inode %d\n", inodeNumber);
+    printf("fileCount = %d\n", dir->fileCount);
+
+    for (int i = 0; i < dir->fileCount; i++)
+    {
+        printf("files[%d]: %s inode=%d\n",
+               i,
+               dir->files[i]->meta.name,
+               dir->files[i]->inodeNumber);
+
+        if (dir->files[i]->inodeNumber == inodeNumber)
+        {
+            printf("FOUND!\n");
             return dir->files[i];
         }
     }
 
+    printf("NOT FOUND\n");
     return NULL;
-
 }
-
 File *findFile(Directory *dir, char name[])
 {
     DirectoryEntry *entry = findEntry(dir, name);
@@ -294,6 +338,53 @@ Directory *findDirectory(Directory *parent,char name[]){
 
     return findDirectoryByInode(parent,entry->inodeNumber);
 
+}
+
+void splitPath(const char *path, char *parentPath, char *name){
+    
+    char *lastslash=strrchr(path,'/');
+
+    if(lastslash==NULL){
+        strcpy(parentPath,"/");
+        strcpy(name,path);
+        return;
+    }
+
+
+    strcpy(name,lastslash+1);
+
+    if(lastslash==path){
+        strcpy(parentPath,"/");
+    }else{
+        int length=lastslash-path;
+        strncpy(parentPath,path,length);
+        parentPath[length]='\0';
+    }
+}
+
+Directory *findDirectoryByPath(Directory *root, const char *path)
+{
+    if (strcmp(path, "/") == 0){
+        return root;
+    }
+
+    char temp[256];
+    strcpy(temp, path);
+
+    char *token = strtok(temp, "/");
+
+    Directory *current = root;
+
+    while (token != NULL){
+        current = findDirectory(current, token);
+
+        if (current == NULL){
+            return NULL;
+        }
+        token = strtok(NULL, "/");
+    }
+
+    return current;
 }
 
 

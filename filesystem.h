@@ -52,7 +52,14 @@ typedef struct Directory{
 
 
 extern Inode inodeTable[MAX_INODES];
+extern Directory root;
+extern Directory *currentDirectory;
 
+void splitPath(const char *path, char *parentPath, char *name);
+
+void initializeFileSystem(void);
+
+Directory *findDirectoryByPath(Directory *root, const char *path);
 
 int allocateInode(inodeType type);
 void freeInode(int inodeNumber);
