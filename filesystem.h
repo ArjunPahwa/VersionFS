@@ -1,6 +1,6 @@
 #ifndef FILESYSTEM_H
 #define FILESYSTEM_H
-
+#define FILESYSTEM_IMAGE "/home/arjun/Desktop/Course/os/b/project/filesystem.img"
 #include <stdio.h>
 
 #define MAX_INODES 1000

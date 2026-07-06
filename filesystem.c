@@ -1,7 +1,7 @@
 #include "filesystem.h"
 #include <stdlib.h>
 #include <string.h>
-
+#include <unistd.h>
 
 
 Inode inodeTable[MAX_INODES];
@@ -539,10 +539,15 @@ void saveDirectory(Directory *dir,FILE *file){
 }
 void saveFileSystem(Directory *root){
 
-    FILE *file=fopen("filesystem.img","w");
+
+    FILE *file = fopen(FILESYSTEM_IMAGE, "w");
+    
+
     if(file==NULL){
         return;
     }
+
+    printf("filesystem.img opened successfully\n");
 
     fprintf(file,"%d\n",MAX_INODES);
     for(int i=0;i<MAX_INODES;i++){
@@ -621,7 +626,8 @@ void loadDirectory(Directory *dir,FILE *file){
     }
 }
 void loadFileSystem(Directory *root){
-     FILE *file = fopen("filesystem.img", "r");
+    
+    FILE *file = fopen(FILESYSTEM_IMAGE, "r");
 
     if (file == NULL)
     {

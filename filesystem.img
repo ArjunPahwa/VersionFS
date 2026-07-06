@@ -1,16 +1,16 @@
 1000
 0 1 0 1
-1 1 0 1
+-1 0 0 0
 2 1 0 1
-3 0 0 1
-0 0 0 0
-0 0 0 0
-0 0 0 0
-0 0 0 0
-0 0 0 0
-0 0 0 0
-0 0 0 0
-0 0 0 0
+3 0 5 1
+4 1 0 1
+-1 0 0 0
+6 0 0 1
+7 0 0 1
+8 0 0 1
+9 0 0 1
+-1 0 0 0
+-1 0 0 0
 0 0 0 0
 0 0 0 0
 0 0 0 0
@@ -1000,16 +1000,40 @@
 0 0 0 0
 0 0 0 0
 DIR / 0
-0 2 2
-ENTRY helloo 1
+4 2 6
 ENTRY hello 2
-DIR helloo 1
-0 0 0
+ENTRY test 4
+ENTRY test2.txt 6
+ENTRY test3.txt 7
+ENTRY test4.txt 8
+ENTRY finaltest.txt 9
+FILE
+6
+test2.txt
+0
+
+FILE
+7
+test3.txt
+0
+
+FILE
+8
+test4.txt
+0
+
+FILE
+9
+finaltest.txt
+0
+
 DIR hello 2
 1 0 1
 ENTRY tl.txt 3
 FILE
 3
 tl.txt
-0
-
+5
+hello
+DIR test 4
+0 0 0
