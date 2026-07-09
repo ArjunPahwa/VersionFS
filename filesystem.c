@@ -63,7 +63,7 @@ void initializeFileSystem(void){
     strcpy(root.name, "/");
     root.parent = NULL;
 
-    FILE *file = fopen("filesystem.img", "r");
+    FILE *file = fopen(FILESYSTEM_IMAGE, "r");
 
     if (file == NULL){
         root.inodeNumber = allocateInode(INODE_DIRECTORY);
@@ -108,39 +108,17 @@ DirectoryEntry *findEntry(Directory *dir,char name[]){
     return NULL;
 }
 
-// File *findFileByInode(Directory *dir,int inodeNumber){
-
-//     for(int i=0;i<dir->fileCount;i++){
-//         if(dir->files[i]->inodeNumber==inodeNumber){
-//             return dir->files[i];
-//         }
-//     }
-
-//     return NULL;
-
-// }
-File *findFileByInode(Directory *dir, int inodeNumber)
-{
-    printf("\nSearching for inode %d\n", inodeNumber);
-    printf("fileCount = %d\n", dir->fileCount);
-
-    for (int i = 0; i < dir->fileCount; i++)
-    {
-        printf("files[%d]: %s inode=%d\n",
-               i,
-               dir->files[i]->meta.name,
-               dir->files[i]->inodeNumber);
-
-        if (dir->files[i]->inodeNumber == inodeNumber)
-        {
-            printf("FOUND!\n");
+File *findFileByInode(Directory *dir, int inodeNumber){
+    for (int i = 0; i < dir->fileCount; i++){
+        if (dir->files[i]->inodeNumber == inodeNumber){
             return dir->files[i];
         }
     }
 
-    printf("NOT FOUND\n");
     return NULL;
 }
+
+
 File *findFile(Directory *dir, char name[])
 {
     DirectoryEntry *entry = findEntry(dir, name);

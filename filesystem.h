@@ -77,7 +77,6 @@ int writeFile(Directory *dir, char name[], char content[]);
 void readFile(Directory *dir, char name[]);
 int deleteFile(Directory *dir, char name[]);
 
-/* Directories */
 
 Directory *findDirectory(Directory *parent, char name[]);
 Directory *findDirectoryByInode(Directory *parent, int inode);
