@@ -11,8 +11,7 @@
 #define COMMIT_DIRECTORY "commits"
 #define COMMIT_DATABASE "commits/commits.dat"
 
-static int copyFile(const char *source, const char *destination)
-{
+static int copyFile(const char *source, const char *destination){
     FILE *src = fopen(source, "rb");
 
     if(src == NULL){
@@ -40,8 +39,7 @@ static int copyFile(const char *source, const char *destination)
     return 0;
 }
 
-static int getNextCommitID(void)
-{
+static int getNextCommitID(void){
     FILE *file = fopen(COMMIT_DATABASE,"rb");
 
     if(file == NULL){
@@ -112,8 +110,7 @@ int commitFileSystem(const char *message)
 }
 
 
-int showHistory(void)
-{
+int showHistory(void){
     FILE *database = fopen(COMMIT_DATABASE, "rb");
 
     if(database == NULL){

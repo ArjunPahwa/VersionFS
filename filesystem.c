@@ -488,6 +488,7 @@ void printWorkingDirectory(Directory *current){
 
 
 void saveDirectory(Directory *dir,FILE *file){
+    
     fprintf(file, "DIR %s %d\n", dir->name,dir->inodeNumber);
     fprintf(file, "%d %d %d\n",
             dir->fileCount,

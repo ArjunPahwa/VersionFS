@@ -1,6 +1,7 @@
 #define FUSE_USE_VERSION 31
 
 #include "filesystem.h"
+#include "versioning.h"
 #include <fuse3/fuse.h>
 #include <string.h>
 #include <errno.h>
@@ -117,11 +118,7 @@ static int versionfs_read(const char *path,char *buf,size_t size,off_t offset,st
     return size;
 }
 
-static int versionfs_write(const char *path,
-                           const char *buf,
-                           size_t size,
-                           off_t offset,
-                           struct fuse_file_info *fi)
+static int versionfs_write(const char *path,const char *buf,size_t size,off_t offset,struct fuse_file_info *fi)
 {
     (void)fi;
     (void)offset;  
@@ -252,9 +249,7 @@ static int versionfs_unlink(const char *path)
 
 
 
-static int versionfs_utimens(const char *path,
-                             const struct timespec tv[2],
-                             struct fuse_file_info *fi)
+static int versionfs_utimens(const char *path, const struct timespec tv[2], struct fuse_file_info *fi)
 {
     (void)path;
     (void)tv;
